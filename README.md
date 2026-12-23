@@ -1,5 +1,61 @@
 # devops-tp-equipage
 
+Application Flask de gestion de tâches, réalisée pendant l'atelier DevOps par l'équipe « equipage ».
+
+## Équipe et rôles
+
+| Étudiant | Rôle | Responsabilité | Compte GitHub |
+| --- | --- | --- | --- |
+| A | Le Capitaine | Application et dépôt Git | @iceee1112 |
+| B | Le Maître des Conteneurs | Docker | @abderrahmane200577 |
+| C | Le Gardien du Pipeline | CI (qualité et sécurité) | @mehdiHamdi-crypto |
+| D | L'Architecte du Cloud | Terraform et déploiement | @Ahmedht69 |
+
+## Routes
+
+| Route | Méthode | Rôle |
+| --- | --- | --- |
+| `/health` | GET | Vérifie que l'application répond |
+| `/tasks` | GET | Liste les tâches |
+| `/tasks` | POST | Ajoute une tâche (`{"title": "..."}`) |
+| `/tasks/<id>/done` | PUT | Marque une tâche comme terminée |
+| `/metrics` | GET | Mesures pour Prometheus |
+| `/about` | GET | Nom de l'équipe |
+
+## Lancer l'application avec Python
+
+Python 3.11 ou plus est nécessaire.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows : .venv\Scripts\activate
+pip install -r requirements.txt -r requirements-dev.txt
+python app.py
+```
+
+Dans un second terminal :
+
+```bash
+curl http://localhost:5000/health
+```
+
+L'application lit sa clé secrète dans la variable d'environnement `SECRET_KEY`.
+
+## Vérifier le code
+
+```bash
+ruff check .
+pytest --cov=app --cov-fail-under=70
+bandit -r app.py
+pip-audit -r requirements.txt
+```
+
+## Travailler sur le projet
+
+1. Créer une branche à partir de `develop`.
+2. Ouvrir une Pull Request vers `develop`.
+3. Fusionner après l'approbation du relecteur.
+
 ## Docker et Prometheus (Abdou)
 
 ### Construire et démarrer en local

@@ -75,3 +75,61 @@ Arrêter le conteneur après le test :
 ```powershell
 docker stop tp-devops-ghcr
 ```
+
+## Infrastructure Terraform (Ahmed)
+
+Le dossier `infra/` décrit un réseau, une image et un conteneur Docker. Il faut Terraform 1.5 ou plus et Docker démarré.
+
+| Variable | Rôle | Valeur par défaut |
+|---|---|---|
+| `image` | Image à déployer | aucune, obligatoire |
+| `environment` | Nom de l'environnement | `staging` |
+| `external_port` | Port sur la machine | `8080` |
+
+### Déployer en staging
+
+```bash
+cd infra
+terraform init
+terraform workspace select default
+terraform plan -var "image=ghcr.io/iceee1112/devops-tp-equipage:latest"
+terraform apply -var "image=ghcr.io/iceee1112/devops-tp-equipage:latest"
+curl http://localhost:8080/health
+```
+
+Sous PowerShell, utilisez `curl.exe`. Résultat attendu : `{"status":"ok"}`.
+
+### Ajouter la production
+
+Un workspace séparé garde un état Terraform distinct, donc les deux environnements peuvent tourner en même temps.
+
+```bash
+terraform workspace new production
+terraform apply -var "image=ghcr.io/iceee1112/devops-tp-equipage:latest" -var "environment=production" -var "external_port=8081"
+curl http://localhost:8081/health
+```
+
+Si le workspace existe déjà : `terraform workspace select production`.
+
+### Tout supprimer
+
+```bash
+terraform workspace select production
+terraform destroy -var "image=ghcr.io/iceee1112/devops-tp-equipage:latest" -var "environment=production" -var "external_port=8081"
+terraform workspace select default
+terraform destroy -var "image=ghcr.io/iceee1112/devops-tp-equipage:latest"
+```
+
+### Revenir à une version précédente
+
+Chaque image publiée porte l'identifiant complet du commit de `main`. Pour revenir en arrière, remplacez `latest` par cet identifiant dans la commande `terraform apply`.
+
+Ne commitez jamais `terraform.tfstate` : ce fichier peut contenir des secrets et décrit l'état d'une seule machine. Il est exclu par `.gitignore`.
+
+## Difficultés rencontrées
+
+| Difficulté | Solution |
+|---|---|
+| Werkzeug 2.2.2 ne fonctionne pas avec Python 3.14 | Mise à jour de Flask et Werkzeug |
+| Terraform et Docker échouent si Docker Desktop est arrêté | Démarrer Docker Desktop avant les commandes |
+| La première installation de `pre-commit` prend plusieurs minutes à cause de Gitleaks | Attendre la fin : les lancements suivants sont rapides |

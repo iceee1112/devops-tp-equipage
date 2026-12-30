@@ -189,3 +189,24 @@ Ne commitez jamais `terraform.tfstate` : ce fichier peut contenir des secrets et
 | Werkzeug 2.2.2 ne fonctionne pas avec Python 3.14 | Mise à jour de Flask et Werkzeug |
 | Terraform et Docker échouent si Docker Desktop est arrêté | Démarrer Docker Desktop avant les commandes |
 | La première installation de `pre-commit` prend plusieurs minutes à cause de Gitleaks | Attendre la fin : les lancements suivants sont rapides |
+
+
+## Intégration continue
+
+[![CI](https://github.com/iceee1112/devops-tp-equipage/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/iceee1112/devops-tp-equipage/actions/workflows/ci.yml?query=branch%3Adevelop)
+
+Le flux de travail prévu pour les contributions passe par une branche et une pull request vers `develop`. Les vérifications automatiques donnent un retour sur la qualité du code et les tests. La revue et les résultats des vérifications sont à consulter avant la fusion.
+
+```mermaid
+flowchart LR
+  A[Branche de travail] --> B[Pull request vers develop]
+  B --> C[Vérifications automatiques]
+  C --> D{Résultats conformes}
+  D -->|Oui| E[Revue et fusion]
+  D -->|Non| F[Correction sur la branche]
+  F --> B
+```
+
+Les contrôles de style signalent les écarts de format ou les problèmes détectés par le linter. Les tests vérifient le comportement attendu de l’application et la couverture indique quelles parties du code ont été exercées. Les résultats des exécutions sont disponibles dans l’onglet [Actions](https://github.com/iceee1112/devops-tp-equipage/actions).
+
+Pour une revue, consulter les fichiers modifiés et les résultats associés à la pull request. Si une correction est demandée, mettre à jour la branche de la contribution puis relancer la revue.
